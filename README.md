@@ -1,13 +1,13 @@
 # MonoHen
 
-Minimal PS4 12.00 GoldHEN host.
+A clean, minimal GoldHEN host for PS4 firmware 12.00.
 
-Live: https://notoriousnick04.github.io/MonoHen/
+![MonoHen screenshot](screenshot.png)
 
-Uses the Wobkot + Lapse chain and GoldHEN from [WebKitty](https://github.com/ArabPixel/WebKitty). AGPL-3.0 — see `LICENSE`.
+- **One-click** — press Start to run the jailbreak
+- **Offline-ready** — works without internet after the first visit
+- **Themes** — pick from several built-in looks, right from the top bar
 
-## Themes
+**Live:** https://notoriousnick04.github.io/MonoHen/
 
-Seven built-in themes, selectable from the topbar. The default is **Glyph**, the Nothing OS palette from [glyph-rice](https://github.com/notoriousnick04/glyph-rice): black, white dots, one red. The choice is kept in `localStorage` and works offline with the rest of the AppCache.
-
-Add a theme by appending an `html[data-theme="id"]` variable block to `themes.css` and an entry to `THEMES` in `app.js`. The wordmark uses a subset of [Doto](https://github.com/oliverlalan/Doto); its OFL license is in `fonts/OFL.txt`.
+Based on [WebKitty](https://github.com/ArabPixel/WebKitty). Licensed under AGPL-3.0.
