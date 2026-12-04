@@ -244,7 +244,7 @@
     function finished(text, kind) {
       els.cacheBtn.disabled = false;
       setCacheProgress(100, text);
-      if (kind === 'bad') els.cacheLabel.style.color = '#ffffff';
+      els.cacheLabel.style.color = kind === 'bad' ? 'var(--accent)' : '';
     }
 
     cache.addEventListener('checking', function () {
@@ -276,8 +276,9 @@
     cache.addEventListener('updateready', function () {
       try { cache.swapCache(); } catch (e) { /* ignore */ }
       cacheReady = true;
-      finished('Cache updated.');
-      log('Offline cache updated.', 'ok');
+      finished('Update ready — reloading…');
+      log('Offline cache updated. Reloading…', 'ok');
+      setTimeout(function () { location.reload(); }, 350);
     }, false);
 
     cache.addEventListener('error', function () {
