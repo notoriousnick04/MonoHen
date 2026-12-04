@@ -5,9 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
   <title>MonoHen — PS4 12.00 GoldHEN Host</title>
   <meta name="description" content="MonoHen: a minimal PS4 12.00 GoldHEN host.">
-  <meta name="theme-color" content="#020602">
+  <meta name="theme-color" content="#000000" id="theme-color">
   <meta name="color-scheme" content="dark">
+  <script>
+    (function () {
+      var theme = 'glyph';
+      try {
+        var saved = localStorage.getItem('monohen.theme');
+        if (saved && /^[a-z0-9-]{1,24}$/.test(saved)) theme = saved;
+      } catch (e) { /* storage blocked — keep the default */ }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./themes.css">
 </head>
 <body>
   <main class="shell">
@@ -16,8 +27,17 @@
       <div class="topbar-right">
         <span class="badge" id="mode-badge">detecting…</span>
         <button class="cache-btn" id="cache-btn" type="button">Cache for offline</button>
+        <button class="cache-btn theme-btn" id="theme-btn" type="button" aria-expanded="false" aria-controls="theme-panel">Theme</button>
       </div>
     </header>
+
+    <section class="theme-panel" id="theme-panel" hidden aria-label="Theme picker">
+      <div class="theme-panel-head">
+        <span class="theme-panel-title">Select theme</span>
+        <button class="clear-btn" id="theme-close" type="button">Close</button>
+      </div>
+      <div class="theme-grid" id="theme-grid"></div>
+    </section>
 
     <div class="cache-status" id="cache-status" aria-live="polite">
       <div class="cache-track"><div class="cache-fill" id="cache-fill"></div></div>

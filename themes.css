@@ -1,0 +1,276 @@
+/*
+ * MonoHen theme palettes.
+ * Glyph (default) is the Nothing OS rice theme: black, white dots, one red.
+ * Every theme only swaps variables, so layout stays in style.css.
+ */
+
+@font-face {
+  font-family: "Doto";
+  src: url("./fonts/doto.woff") format("woff");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---------------------------------------------------------------- Glyph */
+
+:root,
+html[data-theme="glyph"] {
+  --bg: #000000;
+  --panel: #0E0E0E;
+  --panel-soft: #1A1A1A;
+  --panel-top: rgba(255, 255, 255, .03);
+  --text: #F2F2F2;
+  --bright: #FFFFFF;
+  --muted: #8C8C8C;
+  --dim: #6E6E6E;
+  --line: #2A2A2A;
+  --line-soft: #1A1A1A;
+  --accent: #D71921;
+  --accent-weak: rgba(215, 25, 33, .12);
+  --accent-mid: rgba(215, 25, 33, .26);
+  --accent-soft: rgba(215, 25, 33, .40);
+  --on-accent: #FFFFFF;
+  --glow-soft: transparent;
+  --shadow: #1A1A1A;
+  --screen: #000000;
+  --title-bg: rgba(255, 255, 255, .04);
+  --log-inset: rgba(0, 0, 0, .65);
+  --halo: none;
+  --crt-image: radial-gradient(circle, rgba(255, 255, 255, .075) 1px, transparent 1.3px);
+  --crt-size: 14px 14px;
+  --vignette: none;
+  --text-glow: none;
+  --display: "Doto", var(--mono);
+  --brand-size: 30px;
+  --cursor-w: .50em;
+  --cursor-h: .50em;
+  --cursor-radius: 50%;
+  --ring-dash: #2A2A2A;
+  --logo-glow: none;
+}
+
+/* ------------------------------------------------------------- Phosphor */
+
+html[data-theme="phosphor"] {
+  --bg: #020602;
+  --panel: #041006;
+  --panel-soft: #0a1f10;
+  --panel-top: rgba(57, 255, 106, .04);
+  --text: #9dffbb;
+  --bright: #39ff6a;
+  --muted: #4fbf78;
+  --dim: #3f9d60;
+  --line: #1b5c34;
+  --line-soft: #103d22;
+  --accent: #39ff6a;
+  --accent-weak: rgba(57, 255, 106, .14);
+  --accent-mid: rgba(57, 255, 106, .30);
+  --accent-soft: rgba(57, 255, 106, .45);
+  --glow-soft: rgba(57, 255, 106, .08);
+  --shadow: #0a2a15;
+  --screen: #010401;
+  --title-bg: rgba(57, 255, 106, .05);
+  --log-inset: rgba(0, 0, 0, .80);
+  --halo: radial-gradient(ellipse at 50% -10%, rgba(57, 255, 106, .10), transparent 62%);
+  --crt-image: repeating-linear-gradient(to bottom, rgba(0, 0, 0, .20) 0, rgba(0, 0, 0, .20) 1px, transparent 1px, transparent 3px);
+  --crt-size: auto;
+  --vignette: radial-gradient(ellipse at center, transparent 58%, rgba(0, 0, 0, .55) 100%);
+  --text-glow: 0 0 4px rgba(57, 255, 106, .22);
+  --display: var(--mono);
+  --brand-size: 24px;
+  --cursor-w: .55em;
+  --cursor-h: .80em;
+  --cursor-radius: 0;
+  --ring-dash: rgba(57, 255, 106, .40);
+  --on-accent: var(--bg);
+  --logo-glow: drop-shadow(0 0 6px var(--accent-soft));
+}
+
+/* ---------------------------------------------------------------- Amber */
+
+html[data-theme="amber"] {
+  --bg: #120a00;
+  --panel: #1a0f00;
+  --panel-soft: #261708;
+  --panel-top: rgba(255, 176, 0, .04);
+  --text: #ffd39b;
+  --bright: #ffb000;
+  --muted: #c98b3a;
+  --dim: #9a6728;
+  --line: #5c3d12;
+  --line-soft: #3a260b;
+  --accent: #ffb000;
+  --accent-weak: rgba(255, 176, 0, .14);
+  --accent-mid: rgba(255, 176, 0, .30);
+  --accent-soft: rgba(255, 176, 0, .45);
+  --glow-soft: rgba(255, 176, 0, .08);
+  --shadow: #2a1a06;
+  --screen: #0b0600;
+  --title-bg: rgba(255, 176, 0, .05);
+  --log-inset: rgba(0, 0, 0, .80);
+  --halo: radial-gradient(ellipse at 50% -10%, rgba(255, 176, 0, .10), transparent 62%);
+  --crt-image: repeating-linear-gradient(to bottom, rgba(0, 0, 0, .20) 0, rgba(0, 0, 0, .20) 1px, transparent 1px, transparent 3px);
+  --crt-size: auto;
+  --vignette: radial-gradient(ellipse at center, transparent 58%, rgba(0, 0, 0, .55) 100%);
+  --text-glow: 0 0 4px rgba(255, 176, 0, .22);
+  --display: var(--mono);
+  --brand-size: 24px;
+  --cursor-w: .55em;
+  --cursor-h: .80em;
+  --cursor-radius: 0;
+  --ring-dash: rgba(255, 176, 0, .40);
+  --on-accent: var(--bg);
+  --logo-glow: drop-shadow(0 0 6px var(--accent-soft));
+}
+
+/* ------------------------------------------------------------------ Ice */
+
+html[data-theme="ice"] {
+  --bg: #020a10;
+  --panel: #03131c;
+  --panel-soft: #06212e;
+  --panel-top: rgba(94, 231, 255, .04);
+  --text: #bdefff;
+  --bright: #5ee7ff;
+  --muted: #46a8c2;
+  --dim: #2f7a90;
+  --line: #12475a;
+  --line-soft: #0b2f3d;
+  --accent: #5ee7ff;
+  --accent-weak: rgba(94, 231, 255, .14);
+  --accent-mid: rgba(94, 231, 255, .30);
+  --accent-soft: rgba(94, 231, 255, .45);
+  --glow-soft: rgba(94, 231, 255, .08);
+  --shadow: #062430;
+  --screen: #01070b;
+  --title-bg: rgba(94, 231, 255, .05);
+  --log-inset: rgba(0, 0, 0, .80);
+  --halo: radial-gradient(ellipse at 50% -10%, rgba(94, 231, 255, .10), transparent 62%);
+  --crt-image: repeating-linear-gradient(to bottom, rgba(0, 0, 0, .20) 0, rgba(0, 0, 0, .20) 1px, transparent 1px, transparent 3px);
+  --crt-size: auto;
+  --vignette: radial-gradient(ellipse at center, transparent 58%, rgba(0, 0, 0, .55) 100%);
+  --text-glow: 0 0 4px rgba(94, 231, 255, .22);
+  --display: var(--mono);
+  --brand-size: 24px;
+  --cursor-w: .55em;
+  --cursor-h: .80em;
+  --cursor-radius: 0;
+  --ring-dash: rgba(94, 231, 255, .40);
+  --on-accent: var(--bg);
+  --logo-glow: drop-shadow(0 0 6px var(--accent-soft));
+}
+
+/* ---------------------------------------------------------------- Paper */
+
+html[data-theme="paper"] {
+  --bg: #E9E9E9;
+  --panel: #FFFFFF;
+  --panel-soft: #F1F1F1;
+  --panel-top: rgba(0, 0, 0, .02);
+  --text: #0B0B0B;
+  --bright: #0B0B0B;
+  --muted: #4A4A4A;
+  --dim: #6E6E6E;
+  --line: #B8B8B8;
+  --line-soft: #D9D9D9;
+  --accent: #0B0B0B;
+  --accent-weak: rgba(11, 11, 11, .06);
+  --accent-mid: rgba(11, 11, 11, .12);
+  --accent-soft: rgba(11, 11, 11, .18);
+  --on-accent: #FFFFFF;
+  --glow-soft: rgba(11, 11, 11, .06);
+  --logo-glow: drop-shadow(0 0 6px var(--accent-soft));
+  color-scheme: light;
+  --shadow: #B8B8B8;
+  --screen: #F5F5F5;
+  --title-bg: rgba(0, 0, 0, .03);
+  --log-inset: rgba(0, 0, 0, .05);
+  --halo: none;
+  --crt-image: none;
+  --crt-size: auto;
+  --vignette: none;
+  --text-glow: none;
+  --display: var(--mono);
+  --brand-size: 24px;
+  --cursor-w: .55em;
+  --cursor-h: .80em;
+  --cursor-radius: 0;
+  --ring-dash: #B8B8B8;
+}
+
+/* ------------------------------------------------------------ Synthwave */
+
+html[data-theme="synthwave"] {
+  --bg: #0d0018;
+  --panel: #150126;
+  --panel-soft: #22043a;
+  --panel-top: rgba(255, 62, 165, .05);
+  --text: #f3d9ff;
+  --bright: #ff3ea5;
+  --muted: #c07ad8;
+  --dim: #8a4fa3;
+  --line: #5a1a7a;
+  --line-soft: #3a0f52;
+  --accent: #39e6ff;
+  --accent-weak: rgba(57, 230, 255, .12);
+  --accent-mid: rgba(57, 230, 255, .28);
+  --accent-soft: rgba(57, 230, 255, .42);
+  --on-accent: #0d0018;
+  --glow-soft: rgba(255, 62, 165, .10);
+  --shadow: #22043a;
+  --screen: #0a0014;
+  --title-bg: rgba(255, 62, 165, .06);
+  --log-inset: rgba(0, 0, 0, .75);
+  --halo: radial-gradient(ellipse at 50% -10%, rgba(255, 62, 165, .14), transparent 62%);
+  --crt-image: repeating-linear-gradient(to bottom, rgba(0, 0, 0, .20) 0, rgba(0, 0, 0, .20) 1px, transparent 1px, transparent 3px);
+  --crt-size: auto;
+  --vignette: radial-gradient(ellipse at center, transparent 58%, rgba(20, 0, 40, .60) 100%);
+  --text-glow: 0 0 5px rgba(255, 62, 165, .30);
+  --display: var(--mono);
+  --brand-size: 24px;
+  --cursor-w: .55em;
+  --cursor-h: .80em;
+  --cursor-radius: 0;
+  --ring-dash: rgba(57, 230, 255, .45);
+  --logo-glow: drop-shadow(0 0 6px var(--accent-soft));
+}
+
+/* -------------------------------------------------------------- Game Boy */
+
+html[data-theme="gameboy"] {
+  --bg: #0f1a05;
+  --panel: #142207;
+  --panel-soft: #1b2e0a;
+  --panel-top: rgba(155, 188, 15, .04);
+  --text: #c4d87a;
+  --bright: #9bbc0f;
+  --muted: #7f9a3a;
+  --dim: #5c7028;
+  --line: #3d4f16;
+  --line-soft: #2a370f;
+  --accent: #9bbc0f;
+  --accent-weak: rgba(155, 188, 15, .12);
+  --accent-mid: rgba(155, 188, 15, .24);
+  --accent-soft: rgba(155, 188, 15, .35);
+  --glow-soft: transparent;
+  --shadow: #1b2e0a;
+  --screen: #0b1403;
+  --title-bg: rgba(155, 188, 15, .05);
+  --log-inset: rgba(0, 0, 0, .60);
+  --halo: none;
+  --crt-image:
+    linear-gradient(rgba(155, 188, 15, .05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(155, 188, 15, .05) 1px, transparent 1px);
+  --crt-size: 4px 4px;
+  --vignette: none;
+  --text-glow: none;
+  --display: var(--mono);
+  --brand-size: 24px;
+  --cursor-w: .55em;
+  --cursor-h: .80em;
+  --cursor-radius: 0;
+  --ring-dash: rgba(155, 188, 15, .35);
+  --on-accent: var(--bg);
+  --logo-glow: drop-shadow(0 0 6px var(--accent-soft));
+}

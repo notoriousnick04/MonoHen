@@ -17,6 +17,7 @@ PATTERN = re.compile(r"^goldhen_v(\d+)\.(\d+)b(\d+)\.(\d+)\.bin$")
 CORE_FILES = [
     "./index.html",
     "./style.css",
+    "./themes.css",
     "./app.js",
     "./payloads/current.js",
     "./src/wobkot/main.js",
@@ -28,6 +29,8 @@ CORE_FILES = [
     "./src/wobkot/worker.js",
     "./src/wobkot/ps4/impl.js",
     "./src/wobkot/LICENSE.txt",
+    "./fonts/doto.woff",
+    "./fonts/OFL.txt",
 ]
 
 

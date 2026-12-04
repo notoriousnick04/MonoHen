@@ -1,9 +1,10 @@
 CACHE MANIFEST
-# cache set: 3388f4904130
+# cache set: b401275b3258
 
 CACHE:
 ./index.html
 ./style.css
+./themes.css
 ./app.js
 ./payloads/current.js
 ./src/wobkot/main.js
@@ -15,6 +16,8 @@ CACHE:
 ./src/wobkot/worker.js
 ./src/wobkot/ps4/impl.js
 ./src/wobkot/LICENSE.txt
+./fonts/doto.woff
+./fonts/OFL.txt
 ./payloads/goldhen_v2.4b18.14.bin
 
 NETWORK:

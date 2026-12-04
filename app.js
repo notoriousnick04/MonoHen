@@ -10,6 +10,18 @@
   var RETRY_DELAY = 15;
   var WATCHDOG_MS = 90000;
 
+  var THEME_KEY = 'monohen.theme';
+  var DEFAULT_THEME = 'glyph';
+  var THEMES = [
+    { id: 'glyph', name: 'Glyph', note: 'black · white · one red', bg: '#000000', fg: '#F2F2F2', mark: '#D71921' },
+    { id: 'phosphor', name: 'Phosphor', note: 'green CRT', bg: '#020602', fg: '#9dffbb', mark: '#39ff6a' },
+    { id: 'amber', name: 'Amber', note: 'warm monitor', bg: '#120a00', fg: '#ffd39b', mark: '#ffb000' },
+    { id: 'ice', name: 'Ice', note: 'cyan terminal', bg: '#020a10', fg: '#bdefff', mark: '#5ee7ff' },
+    { id: 'paper', name: 'Paper', note: 'light, no glow', bg: '#E9E9E9', fg: '#0B0B0B', mark: '#4A4A4A' },
+    { id: 'synthwave', name: 'Synthwave', note: 'magenta + cyan', bg: '#0d0018', fg: '#f3d9ff', mark: '#ff3ea5' },
+    { id: 'gameboy', name: 'Game Boy', note: 'olive LCD', bg: '#0f1a05', fg: '#c4d87a', mark: '#9bbc0f' }
+  ];
+
   var els = {
     start: document.getElementById('start-btn'),
     startLabel: document.getElementById('start-label'),
@@ -21,7 +33,12 @@
     clear: document.getElementById('clear-btn'),
     cacheBtn: document.getElementById('cache-btn'),
     cacheFill: document.getElementById('cache-fill'),
-    cacheLabel: document.getElementById('cache-label')
+    cacheLabel: document.getElementById('cache-label'),
+    themeBtn: document.getElementById('theme-btn'),
+    themePanel: document.getElementById('theme-panel'),
+    themeGrid: document.getElementById('theme-grid'),
+    themeClose: document.getElementById('theme-close'),
+    themeColor: document.getElementById('theme-color')
   };
 
   var mode = 'demo';
@@ -44,6 +61,111 @@
 
   function sessionRemove(key) {
     try { sessionStorage.removeItem(key); } catch (e) { /* ignore */ }
+  }
+
+  function themeStorageGet() {
+    try { return localStorage.getItem(THEME_KEY); } catch (e) {
+      try { return sessionStorage.getItem(THEME_KEY); } catch (e2) { return null; }
+    }
+  }
+
+  function themeStorageSet(id) {
+    try { localStorage.setItem(THEME_KEY, id); return; } catch (e) { /* fall through */ }
+    try { sessionStorage.setItem(THEME_KEY, id); } catch (e2) { /* ignore */ }
+  }
+
+  function findTheme(id) {
+    for (var i = 0; i < THEMES.length; i++) {
+      if (THEMES[i].id === id) return THEMES[i];
+    }
+    return null;
+  }
+
+  function currentThemeId() {
+    var id = document.documentElement.getAttribute('data-theme');
+    if (!findTheme(id)) id = themeStorageGet();
+    return findTheme(id) ? id : DEFAULT_THEME;
+  }
+
+  function markActiveTheme(id) {
+    if (!els.themeGrid) return;
+    var options = els.themeGrid.getElementsByClassName('theme-option');
+    for (var i = 0; i < options.length; i++) {
+      var active = options[i].getAttribute('data-theme-id') === id;
+      options[i].setAttribute('aria-pressed', active ? 'true' : 'false');
+    }
+  }
+
+  function applyTheme(id, persist) {
+    var theme = findTheme(id) || findTheme(DEFAULT_THEME);
+    document.documentElement.setAttribute('data-theme', theme.id);
+    if (persist) themeStorageSet(theme.id);
+    if (els.themeColor) els.themeColor.setAttribute('content', theme.bg);
+    if (els.themeBtn) {
+      els.themeBtn.setAttribute('aria-label', 'Theme: ' + theme.name);
+      els.themeBtn.setAttribute('title', 'Theme: ' + theme.name);
+    }
+    markActiveTheme(theme.id);
+  }
+
+  function setThemePanel(open) {
+    if (!els.themePanel) return;
+    els.themePanel.hidden = !open;
+    if (els.themeBtn) els.themeBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (!open || !els.themeGrid) return;
+    var target = els.themeGrid.querySelector('.theme-option[aria-pressed="true"]') ||
+      els.themeGrid.querySelector('.theme-option');
+    if (target) target.focus();
+  }
+
+  function buildThemePicker() {
+    if (!els.themeGrid) return;
+    els.themeGrid.textContent = '';
+    var current = currentThemeId();
+
+    for (var i = 0; i < THEMES.length; i++) {
+      var theme = THEMES[i];
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'theme-option';
+      button.setAttribute('data-theme-id', theme.id);
+      button.setAttribute('aria-pressed', theme.id === current ? 'true' : 'false');
+
+      var swatch = document.createElement('span');
+      swatch.className = 'theme-swatch';
+      swatch.style.background = theme.bg;
+
+      var line = document.createElement('span');
+      line.className = 'theme-swatch-line';
+      line.style.background = theme.fg;
+      swatch.appendChild(line);
+
+      var dot = document.createElement('span');
+      dot.className = 'theme-swatch-dot';
+      dot.style.background = theme.mark;
+      swatch.appendChild(dot);
+
+      var copy = document.createElement('span');
+      copy.className = 'theme-option-copy';
+
+      var name = document.createElement('span');
+      name.className = 'theme-option-name';
+      name.textContent = theme.name;
+      copy.appendChild(name);
+
+      var note = document.createElement('span');
+      note.className = 'theme-option-note';
+      note.textContent = theme.note;
+      copy.appendChild(note);
+
+      button.appendChild(swatch);
+      button.appendChild(copy);
+      button.addEventListener('click', function (id) {
+        return function () { applyTheme(id, true); };
+      }(theme.id), false);
+
+      els.themeGrid.appendChild(button);
+    }
   }
 
   function isPS4() {
@@ -441,6 +563,33 @@
       scrollLog();
     }, false);
     els.start.addEventListener('click', start, false);
+
+    applyTheme(currentThemeId(), false);
+    buildThemePicker();
+
+    if (els.themeBtn && els.themePanel) {
+      els.themeBtn.addEventListener('click', function () {
+        setThemePanel(els.themePanel.hidden);
+      }, false);
+    }
+    if (els.themeClose) {
+      els.themeClose.addEventListener('click', function () {
+        setThemePanel(false);
+        if (els.themeBtn) els.themeBtn.focus();
+      }, false);
+    }
+    document.addEventListener('click', function (event) {
+      if (!els.themePanel || els.themePanel.hidden) return;
+      if (els.themePanel.contains(event.target) || (els.themeBtn && els.themeBtn.contains(event.target))) return;
+      setThemePanel(false);
+    }, false);
+    document.addEventListener('keydown', function (event) {
+      if (!els.themePanel || els.themePanel.hidden) return;
+      if (event.key === 'Escape' || event.keyCode === 27) {
+        setThemePanel(false);
+        if (els.themeBtn) els.themeBtn.focus();
+      }
+    }, false);
 
     var pending = sessionGet('jbRetryPending') === '1';
     var savedAttempt = parseInt(sessionGet('jbAttempt'), 10);
