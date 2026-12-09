@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "payloads/*.bin"
+      - "payloads/**/*.bin"
       - "payloads/current.js"
       - "manifest.appcache"
       - "tools/update_payload.py"

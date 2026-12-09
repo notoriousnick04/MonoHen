@@ -6,8 +6,8 @@
   var HEN_KEY = 'monohen.hen';
   var DEFAULT_HEN = 'goldhen';
   var HENS = [
-    { id: 'goldhen', name: 'GoldHEN', note: 'v2.4b18.14', file: window.LATEST_GOLDHEN || 'goldhen_v2.4b18.14.bin' },
-    { id: 'nexhen', name: 'nexHEN', note: 'v1.00', file: 'nexHEN-PS4.bin' }
+    { id: 'goldhen', name: 'GoldHEN', note: 'v2.4b18.14', file: window.LATEST_GOLDHEN || 'goldhen/goldhen_v2.4b18.14.bin' },
+    { id: 'nexhen', name: 'nexHEN', note: 'v1.00', file: 'nexhen/nexHEN-PS4.bin' }
   ];
   var PAYLOAD_NAME = '';
   var PAYLOAD_PATH = '';
