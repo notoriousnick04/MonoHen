@@ -20,6 +20,7 @@ CORE_FILES = [
     "./themes.css",
     "./app.js",
     "./payloads/current.js",
+    "./payloads/nexHEN-PS4.bin",
     "./src/wobkot/main.js",
     "./src/wobkot/misc.js",
     "./src/wobkot/userland.js",

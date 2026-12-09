@@ -3,8 +3,14 @@
   'use strict';
 
   var TARGET_FW = '12.00';
-  var PAYLOAD_NAME = window.LATEST_GOLDHEN || 'goldhen_v2.4b18.14.bin';
-  var PAYLOAD_PATH = './payloads/' + PAYLOAD_NAME;
+  var HEN_KEY = 'monohen.hen';
+  var DEFAULT_HEN = 'goldhen';
+  var HENS = [
+    { id: 'goldhen', name: 'GoldHEN', note: 'v2.4b18.14', file: window.LATEST_GOLDHEN || 'goldhen_v2.4b18.14.bin' },
+    { id: 'nexhen', name: 'nexHEN', note: 'v1.00', file: 'nexHEN-PS4.bin' }
+  ];
+  var PAYLOAD_NAME = '';
+  var PAYLOAD_PATH = '';
 
   var MAX_ATTEMPTS = 3;
   var RETRY_DELAY = 15;
@@ -38,7 +44,11 @@
     themePanel: document.getElementById('theme-panel'),
     themeGrid: document.getElementById('theme-grid'),
     themeClose: document.getElementById('theme-close'),
-    themeColor: document.getElementById('theme-color')
+    themeColor: document.getElementById('theme-color'),
+    henBtn: document.getElementById('hen-btn'),
+    henPanel: document.getElementById('hen-panel'),
+    henGrid: document.getElementById('hen-grid'),
+    henClose: document.getElementById('hen-close')
   };
 
   var mode = 'demo';
@@ -165,6 +175,109 @@
       }(theme.id), false);
 
       els.themeGrid.appendChild(button);
+    }
+  }
+
+  function henStorageGet() {
+    try { return localStorage.getItem(HEN_KEY); } catch (e) {
+      try { return sessionStorage.getItem(HEN_KEY); } catch (e2) { return null; }
+    }
+  }
+
+  function henStorageSet(id) {
+    try { localStorage.setItem(HEN_KEY, id); return; } catch (e) { /* fall through */ }
+    try { sessionStorage.setItem(HEN_KEY, id); } catch (e2) { /* ignore */ }
+  }
+
+  function findHen(id) {
+    for (var i = 0; i < HENS.length; i++) {
+      if (HENS[i].id === id) return HENS[i];
+    }
+    return null;
+  }
+
+  function currentHenId() {
+    var id = henStorageGet();
+    return findHen(id) ? id : DEFAULT_HEN;
+  }
+
+  function selectedHen() {
+    return findHen(currentHenId()) || findHen(DEFAULT_HEN);
+  }
+
+  function markActiveHen(id) {
+    if (!els.henGrid) return;
+    var options = els.henGrid.getElementsByClassName('theme-option');
+    for (var i = 0; i < options.length; i++) {
+      var active = options[i].getAttribute('data-hen-id') === id;
+      options[i].setAttribute('aria-pressed', active ? 'true' : 'false');
+    }
+  }
+
+  function selectHen(id, persist) {
+    var hen = findHen(id) || findHen(DEFAULT_HEN);
+    if (persist) henStorageSet(hen.id);
+    PAYLOAD_NAME = hen.file;
+    PAYLOAD_PATH = './payloads/' + PAYLOAD_NAME;
+    if (els.henBtn) {
+      els.henBtn.setAttribute('aria-label', 'HEN: ' + hen.name);
+      els.henBtn.setAttribute('title', 'HEN: ' + hen.name);
+    }
+    markActiveHen(hen.id);
+  }
+
+  function setHenPanel(open) {
+    if (!els.henPanel) return;
+    els.henPanel.hidden = !open;
+    if (els.henBtn) els.henBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (!open || !els.henGrid) return;
+    var target = els.henGrid.querySelector('.theme-option[aria-pressed="true"]') ||
+      els.henGrid.querySelector('.theme-option');
+    if (target) target.focus();
+  }
+
+  function buildHenPicker() {
+    if (!els.henGrid) return;
+    els.henGrid.textContent = '';
+    var current = currentHenId();
+
+    for (var i = 0; i < HENS.length; i++) {
+      var hen = HENS[i];
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'theme-option';
+      button.setAttribute('data-hen-id', hen.id);
+      button.setAttribute('aria-pressed', hen.id === current ? 'true' : 'false');
+
+      var swatch = document.createElement('span');
+      swatch.className = 'theme-swatch';
+      swatch.style.background = hen.id === 'goldhen' ? '#F2F2F2' : '#9bbc0f';
+      button.appendChild(swatch);
+
+      var copy = document.createElement('span');
+      copy.className = 'theme-option-copy';
+
+      var name = document.createElement('span');
+      name.className = 'theme-option-name';
+      name.textContent = hen.name;
+      copy.appendChild(name);
+
+      var note = document.createElement('span');
+      note.className = 'theme-option-note';
+      note.textContent = hen.note;
+      copy.appendChild(note);
+
+      button.appendChild(copy);
+      button.addEventListener('click', function (id) {
+        return function () {
+          if (running) return;
+          selectHen(id, true);
+          setHenPanel(false);
+          if (els.henBtn) els.henBtn.focus();
+        };
+      }(hen.id), false);
+
+      els.henGrid.appendChild(button);
     }
   }
 
@@ -567,6 +680,8 @@
 
     applyTheme(currentThemeId(), false);
     buildThemePicker();
+    selectHen(currentHenId(), false);
+    buildHenPicker();
 
     if (els.themeBtn && els.themePanel) {
       els.themeBtn.addEventListener('click', function () {
@@ -592,6 +707,30 @@
       }
     }, false);
 
+    if (els.henBtn && els.henPanel) {
+      els.henBtn.addEventListener('click', function () {
+        setHenPanel(els.henPanel.hidden);
+      }, false);
+    }
+    if (els.henClose) {
+      els.henClose.addEventListener('click', function () {
+        setHenPanel(false);
+        if (els.henBtn) els.henBtn.focus();
+      }, false);
+    }
+    document.addEventListener('click', function (event) {
+      if (!els.henPanel || els.henPanel.hidden) return;
+      if (els.henPanel.contains(event.target) || (els.henBtn && els.henBtn.contains(event.target))) return;
+      setHenPanel(false);
+    }, false);
+    document.addEventListener('keydown', function (event) {
+      if (!els.henPanel || els.henPanel.hidden) return;
+      if (event.key === 'Escape' || event.keyCode === 27) {
+        setHenPanel(false);
+        if (els.henBtn) els.henBtn.focus();
+      }
+    }, false);
+
     var pending = sessionGet('jbRetryPending') === '1';
     var savedAttempt = parseInt(sessionGet('jbAttempt'), 10);
     if (!savedAttempt || savedAttempt < 1 || savedAttempt > MAX_ATTEMPTS) savedAttempt = 1;
@@ -605,9 +744,10 @@
     if (ps4 && fw === TARGET_FW) {
       mode = 'ps4';
       setBadge('PS4 · 12.00', 'ok');
-      setNotice('Ready. Press Start to load GoldHEN.');
+      setNotice('Ready. Press Start to load ' + selectedHen().name + '.');
       els.start.disabled = false;
       log('PS4 12.00 detected. Ready.', 'ok');
+      log('Selected HEN: ' + selectedHen().name + ' (' + PAYLOAD_NAME + ')', 'grey');
     } else if (ps4) {
       mode = 'wrongfw';
       setBadge('PS4 · ' + (fw || 'unknown'), 'warn');
