@@ -2,7 +2,7 @@ let marker_arr = new Uint32Array(new ArrayBuffer(0x10));
 
 const transfer = [];
 const logger = {
-  verbose: true, // enable for debug logs
+  verbose: false, // worker debug logs are forwarded to the main thread
 
   info(msg) {
     this.log('[+]', `${msg}`);

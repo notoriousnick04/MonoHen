@@ -606,6 +606,14 @@ body::after {
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* Pause decorative animations while the exploit runs, so the PS4 browser
+   spends its time on the race-sensitive chain rather than repainting UI. */
+body.running *,
+body.running *::before,
+body.running *::after {
+  animation-play-state: paused !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

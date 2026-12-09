@@ -389,6 +389,11 @@
     cache.addEventListener('updateready', function () {
       try { cache.swapCache(); } catch (e) { /* ignore */ }
       cacheReady = true;
+      if (running) {
+        finished('Update ready — reload after this run finishes.');
+        log('Offline cache updated. Reload manually after this run.', 'ok');
+        return;
+      }
       finished('Update ready — reloading…');
       log('Offline cache updated. Reloading…', 'ok');
       setTimeout(function () { location.reload(); }, 350);
@@ -418,6 +423,7 @@
     }, false);
 
     els.cacheBtn.addEventListener('click', function () {
+      if (running) return;
       setCacheProgress(0, 'Checking for updates…');
       try {
         cache.update();
@@ -464,6 +470,7 @@
     running = false;
     clearRunTimers();
     clearRetryState();
+    document.body.classList.remove('running');
 
     mode = 'reboot';
     els.start.disabled = true;
@@ -480,26 +487,30 @@
     running = false;
     clearRunTimers();
     clearRetryState();
+    document.body.classList.remove('running');
 
     mode = 'ps4';
     els.start.disabled = false;
     els.startLabel.textContent = 'Start again';
-    setNotice('Jailbreak complete — GoldHEN loaded.');
+    setNotice('Jailbreak complete — ' + selectedHen().name + ' loaded.');
     log('Jailbreak complete.', 'ok');
   }
 
   function failAttempt(reason) {
     if (!running || finished) return;
 
-    finished = true;
-    running = false;
-    clearRunTimers();
-    log('Attempt ' + attempt + ' failed: ' + reason, 'bad');
-
+    // Hand kernel-stage failures to rebootNeeded before clearing the run state,
+    // since rebootNeeded itself ignores calls made after the run has finished.
     if (kernelStage) {
       rebootNeeded(reason);
       return;
     }
+
+    finished = true;
+    running = false;
+    clearRunTimers();
+    document.body.classList.remove('running');
+    log('Attempt ' + attempt + ' failed: ' + reason, 'bad');
 
     if (attempt >= MAX_ATTEMPTS) {
       clearRetryState();
@@ -575,6 +586,7 @@
     running = true;
     finished = false;
     kernelStage = false;
+    document.body.classList.add('running');
 
     sessionSet('payload_path', PAYLOAD_PATH);
     sessionSet('jbAttempt', String(attempt));

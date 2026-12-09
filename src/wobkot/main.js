@@ -1,5 +1,5 @@
 const logger = {
-  verbose: true, // enable for debug logs
+  verbose: /[?&]debug=1(?:&|$)/.test(location.search), // opt in with ?debug=1
 
   init() {
     this.console = document.getElementById('console');
