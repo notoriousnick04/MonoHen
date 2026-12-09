@@ -156,19 +156,9 @@ async function post_jailbreak() {
 }
 
 async function load_payload(){
-  const payload_path = sessionStorage.getItem("payload_path");
-  if (isPayloadElf(payload_path)){
-    const elfLoaderAvailable = await probeElfLoader();
-
-    if (!elfLoaderAvailable) {
-      load_bin("./includes/payloads/Bins/elfldr.bin");
-    }
-
-    await new Promise(function(resolve) { setTimeout(resolve, 2000); });
-    Loadpayloadlocal(payload_path, getPayloadName(payload_path), "jailbreak");
-  }else {
-    load_bin();
-  }
+  // MonoHen hosts raw .bin payloads only. Wait for the payload thread so the
+  // host's success signal is not raised before the payload has actually loaded.
+  await load_bin();
 }
 
 async function load_bin(payload) {

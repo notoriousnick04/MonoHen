@@ -6,7 +6,7 @@
   var HEN_KEY = 'monohen.hen';
   var DEFAULT_HEN = 'goldhen';
   var HENS = [
-    { id: 'goldhen', name: 'GoldHEN', note: 'v2.4b18.14', file: window.LATEST_GOLDHEN || 'goldhen/goldhen_v2.4b18.14.bin' },
+    { id: 'goldhen', name: 'GoldHEN', file: window.LATEST_GOLDHEN || 'goldhen/goldhen_v2.4b18.14.bin' },
     { id: 'nexhen', name: 'nexHEN', note: 'v1.00', file: 'nexhen/nexHEN-PS4.bin' }
   ];
   var PAYLOAD_NAME = '';
@@ -205,6 +205,12 @@
     return findHen(currentHenId()) || findHen(DEFAULT_HEN);
   }
 
+  function henNote(hen) {
+    if (hen.note) return hen.note;
+    var match = /^goldhen_v(.+)\.bin$/.exec(hen.file.split('/').pop());
+    return match ? 'v' + match[1] : 'latest';
+  }
+
   function markActiveHen(id) {
     if (!els.henGrid) return;
     var options = els.henGrid.getElementsByClassName('theme-option');
@@ -264,7 +270,7 @@
 
       var note = document.createElement('span');
       note.className = 'theme-option-note';
-      note.textContent = hen.note;
+      note.textContent = henNote(hen);
       copy.appendChild(note);
 
       button.appendChild(copy);
@@ -658,7 +664,6 @@
     beginAttempt(1, false);
   }
 
-  window.isPayloadElf = function () { return false; };
   window.jailbreakSuccess = function () { succeed(); };
 
   function earlyFailure(reason) {
