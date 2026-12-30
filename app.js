@@ -17,18 +17,6 @@
   var RETRY_DELAY = 15;
   var WATCHDOG_MS = 90000;
 
-  var THEME_KEY = 'monohen.theme';
-  var DEFAULT_THEME = 'glyph';
-  var THEMES = [
-    { id: 'glyph', name: 'Glyph', note: 'black · white · one red', bg: '#000000', fg: '#F2F2F2', mark: '#D71921' },
-    { id: 'phosphor', name: 'Phosphor', note: 'green CRT', bg: '#020602', fg: '#9dffbb', mark: '#39ff6a' },
-    { id: 'amber', name: 'Amber', note: 'warm monitor', bg: '#120a00', fg: '#ffd39b', mark: '#ffb000' },
-    { id: 'ice', name: 'Ice', note: 'cyan terminal', bg: '#020a10', fg: '#bdefff', mark: '#5ee7ff' },
-    { id: 'paper', name: 'Paper', note: 'light, no glow', bg: '#E9E9E9', fg: '#0B0B0B', mark: '#4A4A4A' },
-    { id: 'synthwave', name: 'Synthwave', note: 'magenta + cyan', bg: '#0d0018', fg: '#f3d9ff', mark: '#ff3ea5' },
-    { id: 'gameboy', name: 'Game Boy', note: 'olive LCD', bg: '#0f1a05', fg: '#c4d87a', mark: '#9bbc0f' }
-  ];
-
   var els = {
     start: document.getElementById('start-btn'),
     startLabel: document.getElementById('start-label'),
@@ -41,16 +29,13 @@
     cacheBtn: document.getElementById('cache-btn'),
     cacheFill: document.getElementById('cache-fill'),
     cacheLabel: document.getElementById('cache-label'),
-    themeBtn: document.getElementById('theme-btn'),
-    themePanel: document.getElementById('theme-panel'),
-    themeGrid: document.getElementById('theme-grid'),
-    themeClose: document.getElementById('theme-close'),
-    themeColor: document.getElementById('theme-color'),
     henBtn: document.getElementById('hen-btn'),
+    henValue: document.getElementById('hen-value'),
     henPanel: document.getElementById('hen-panel'),
     henGrid: document.getElementById('hen-grid'),
     henClose: document.getElementById('hen-close'),
     chainBtn: document.getElementById('chain-btn'),
+    chainValue: document.getElementById('chain-value'),
     chainPanel: document.getElementById('chain-panel'),
     chainGrid: document.getElementById('chain-grid'),
     chainClose: document.getElementById('chain-close')
@@ -78,115 +63,8 @@
     try { sessionStorage.removeItem(key); } catch (e) { /* ignore */ }
   }
 
-  function themeStorageGet() {
-    try { return localStorage.getItem(THEME_KEY); } catch (e) {
-      try { return sessionStorage.getItem(THEME_KEY); } catch (e2) { return null; }
-    }
-  }
-
-  function themeStorageSet(id) {
-    try { localStorage.setItem(THEME_KEY, id); return; } catch (e) { /* fall through */ }
-    try { sessionStorage.setItem(THEME_KEY, id); } catch (e2) { /* ignore */ }
-  }
-
-  function findTheme(id) {
-    for (var i = 0; i < THEMES.length; i++) {
-      if (THEMES[i].id === id) return THEMES[i];
-    }
-    return null;
-  }
-
-  function currentThemeId() {
-    var id = document.documentElement.getAttribute('data-theme');
-    if (!findTheme(id)) id = themeStorageGet();
-    return findTheme(id) ? id : DEFAULT_THEME;
-  }
-
-  function markActiveTheme(id) {
-    if (!els.themeGrid) return;
-    var options = els.themeGrid.getElementsByClassName('theme-option');
-    for (var i = 0; i < options.length; i++) {
-      var active = options[i].getAttribute('data-theme-id') === id;
-      options[i].setAttribute('aria-pressed', active ? 'true' : 'false');
-    }
-  }
-
-  function applyTheme(id, persist) {
-    var theme = findTheme(id) || findTheme(DEFAULT_THEME);
-    document.documentElement.setAttribute('data-theme', theme.id);
-    if (persist) themeStorageSet(theme.id);
-    if (els.themeColor) els.themeColor.setAttribute('content', theme.bg);
-    if (els.themeBtn) {
-      els.themeBtn.setAttribute('aria-label', 'Theme: ' + theme.name);
-      els.themeBtn.setAttribute('title', 'Theme: ' + theme.name);
-    }
-    markActiveTheme(theme.id);
-  }
-
-  function setThemePanel(open) {
-    if (!els.themePanel) return;
-    if (open) closePanelsExcept(els.themePanel);
-    els.themePanel.hidden = !open;
-    if (els.themeBtn) els.themeBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (!open || !els.themeGrid) return;
-    var target = els.themeGrid.querySelector('.theme-option[aria-pressed="true"]') ||
-      els.themeGrid.querySelector('.theme-option');
-    if (target) target.focus();
-  }
-
-  function buildThemePicker() {
-    if (!els.themeGrid) return;
-    els.themeGrid.textContent = '';
-    var current = currentThemeId();
-
-    for (var i = 0; i < THEMES.length; i++) {
-      var theme = THEMES[i];
-      var button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'theme-option';
-      button.setAttribute('data-theme-id', theme.id);
-      button.setAttribute('aria-pressed', theme.id === current ? 'true' : 'false');
-
-      var swatch = document.createElement('span');
-      swatch.className = 'theme-swatch';
-      swatch.style.background = theme.bg;
-
-      var line = document.createElement('span');
-      line.className = 'theme-swatch-line';
-      line.style.background = theme.fg;
-      swatch.appendChild(line);
-
-      var dot = document.createElement('span');
-      dot.className = 'theme-swatch-dot';
-      dot.style.background = theme.mark;
-      swatch.appendChild(dot);
-
-      var copy = document.createElement('span');
-      copy.className = 'theme-option-copy';
-
-      var name = document.createElement('span');
-      name.className = 'theme-option-name';
-      name.textContent = theme.name;
-      copy.appendChild(name);
-
-      var note = document.createElement('span');
-      note.className = 'theme-option-note';
-      note.textContent = theme.note;
-      copy.appendChild(note);
-
-      button.appendChild(swatch);
-      button.appendChild(copy);
-      button.addEventListener('click', function (id) {
-        return function () { applyTheme(id, true); };
-      }(theme.id), false);
-
-      els.themeGrid.appendChild(button);
-    }
-  }
-
   function closePanelsExcept(active) {
     var panels = [
-      { panel: els.themePanel, btn: els.themeBtn },
       { panel: els.henPanel, btn: els.henBtn },
       { panel: els.chainPanel, btn: els.chainBtn }
     ];
@@ -261,7 +139,7 @@
 
   function markActiveHen(file) {
     if (!els.henGrid) return;
-    var options = els.henGrid.getElementsByClassName('theme-option');
+    var options = els.henGrid.getElementsByClassName('option');
     for (var i = 0; i < options.length; i++) {
       var active = options[i].getAttribute('data-hen-file') === file;
       options[i].setAttribute('aria-pressed', active ? 'true' : 'false');
@@ -277,6 +155,7 @@
       els.henBtn.setAttribute('aria-label', 'GoldHEN: ' + henLabel(chosen));
       els.henBtn.setAttribute('title', 'GoldHEN ' + henLabel(chosen));
     }
+    if (els.henValue) els.henValue.textContent = henLabel(chosen);
     markActiveHen(chosen);
     refreshReadyNotice();
   }
@@ -287,8 +166,8 @@
     els.henPanel.hidden = !open;
     if (els.henBtn) els.henBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     if (!open || !els.henGrid) return;
-    var target = els.henGrid.querySelector('.theme-option[aria-pressed="true"]') ||
-      els.henGrid.querySelector('.theme-option');
+    var target = els.henGrid.querySelector('.option[aria-pressed="true"]') ||
+      els.henGrid.querySelector('.option');
     if (target) target.focus();
   }
 
@@ -303,7 +182,7 @@
       var file = files[i];
       var button = document.createElement('button');
       button.type = 'button';
-      button.className = 'theme-option';
+      button.className = 'option';
       button.setAttribute('data-hen-file', file);
       button.setAttribute('aria-pressed', file === current ? 'true' : 'false');
 
@@ -313,15 +192,15 @@
       button.appendChild(mark);
 
       var copy = document.createElement('span');
-      copy.className = 'theme-option-copy';
+      copy.className = 'option-copy';
 
       var name = document.createElement('span');
-      name.className = 'theme-option-name';
+      name.className = 'option-name';
       name.textContent = 'GoldHEN';
       copy.appendChild(name);
 
       var note = document.createElement('span');
-      note.className = 'theme-option-note';
+      note.className = 'option-note';
       note.textContent = henLabel(file) + (file === latest ? ' · latest' : '');
       copy.appendChild(note);
 
@@ -368,7 +247,7 @@
 
   function markActiveChain(id) {
     if (!els.chainGrid) return;
-    var options = els.chainGrid.getElementsByClassName('theme-option');
+    var options = els.chainGrid.getElementsByClassName('option');
     for (var i = 0; i < options.length; i++) {
       var active = options[i].getAttribute('data-chain-id') === id;
       options[i].setAttribute('aria-pressed', active ? 'true' : 'false');
@@ -383,6 +262,7 @@
       els.chainBtn.setAttribute('aria-label', 'Exploit chain: ' + chain.name);
       els.chainBtn.setAttribute('title', 'Exploit ' + chain.name);
     }
+    if (els.chainValue) els.chainValue.textContent = chain.name;
     markActiveChain(chain.id);
     refreshReadyNotice();
   }
@@ -393,8 +273,8 @@
     els.chainPanel.hidden = !open;
     if (els.chainBtn) els.chainBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     if (!open || !els.chainGrid) return;
-    var target = els.chainGrid.querySelector('.theme-option[aria-pressed="true"]') ||
-      els.chainGrid.querySelector('.theme-option');
+    var target = els.chainGrid.querySelector('.option[aria-pressed="true"]') ||
+      els.chainGrid.querySelector('.option');
     if (target) target.focus();
   }
 
@@ -407,7 +287,7 @@
       var chain = CHAINS[i];
       var button = document.createElement('button');
       button.type = 'button';
-      button.className = 'theme-option';
+      button.className = 'option';
       button.setAttribute('data-chain-id', chain.id);
       button.setAttribute('aria-pressed', chain.id === current ? 'true' : 'false');
 
@@ -417,15 +297,15 @@
       button.appendChild(mark);
 
       var copy = document.createElement('span');
-      copy.className = 'theme-option-copy';
+      copy.className = 'option-copy';
 
       var name = document.createElement('span');
-      name.className = 'theme-option-name';
+      name.className = 'option-name';
       name.textContent = chain.name;
       copy.appendChild(name);
 
       var note = document.createElement('span');
-      note.className = 'theme-option-note';
+      note.className = 'option-note';
       note.textContent = chain.note;
       copy.appendChild(note);
 
@@ -445,7 +325,7 @@
 
   function refreshReadyNotice() {
     if (mode !== 'ps4' || running || finished) return;
-    setNotice('Ready. Press Start to load GoldHEN ' + henLabel(PAYLOAD_NAME) + ' via ' + selectedChain().name + '.');
+    setNotice('Ready. Press START — GoldHEN ' + henLabel(PAYLOAD_NAME) + ' · ' + selectedChain().name + '.');
   }
 
   function isPS4() {
@@ -858,14 +738,11 @@
     }, false);
     els.start.addEventListener('click', start, false);
 
-    applyTheme(currentThemeId(), false);
-    buildThemePicker();
     buildHenPicker();
     buildChainPicker();
     selectHen(currentHenFile(), false);
     selectChain(currentChainId(), false);
 
-    wirePanel(els.themeBtn, els.themePanel, els.themeClose, setThemePanel);
     wirePanel(els.henBtn, els.henPanel, els.henClose, setHenPanel);
     wirePanel(els.chainBtn, els.chainPanel, els.chainClose, setChainPanel);
 
@@ -882,7 +759,7 @@
     if (ps4 && fw === TARGET_FW) {
       mode = 'ps4';
       setBadge('PS4 · 12.00', 'ok');
-      setNotice('Ready. Press Start to load GoldHEN ' + henLabel(PAYLOAD_NAME) + ' via ' + selectedChain().name + '.');
+      setNotice('Ready. Press START — GoldHEN ' + henLabel(PAYLOAD_NAME) + ' · ' + selectedChain().name + '.');
       els.start.disabled = false;
       log('PS4 12.00 detected. Ready.', 'ok');
       log('Selected HEN: GoldHEN ' + henLabel(PAYLOAD_NAME) + ' · Chain: ' + selectedChain().name, 'grey');

@@ -5,91 +5,113 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
   <title>MonoHen — PS4 12.00 HEN Host</title>
   <meta name="description" content="MonoHen: a minimal PS4 12.00 exploit host with GoldHEN.">
-  <meta name="theme-color" content="#000000" id="theme-color">
+  <meta name="theme-color" content="#07090f">
   <meta name="color-scheme" content="dark">
-  <script>
-    (function () {
-      var theme = 'glyph';
-      try {
-        var saved = localStorage.getItem('monohen.theme');
-        if (saved && /^[a-z0-9-]{1,24}$/.test(saved)) theme = saved;
-      } catch (e) { /* storage blocked — keep the default */ }
-      document.documentElement.setAttribute('data-theme', theme);
-    })();
-  </script>
   <link rel="stylesheet" href="./style.css">
-  <link rel="stylesheet" href="./themes.css">
 </head>
 <body>
-  <main class="shell">
+  <main class="stage">
     <header class="topbar">
-      <h1 class="brand">Mono<span>Hen</span></h1>
-      <div class="topbar-right">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <span class="brand-glyph">M</span>
+          <span class="brand-dot"></span>
+        </span>
+        <span class="brand-copy">
+          <h1 class="brand-name">MonoHen</h1>
+          <span class="brand-sub">PS4 12.00 · HEN host</span>
+        </span>
+      </div>
+
+      <div class="topbar-actions">
         <span class="badge" id="mode-badge">detecting…</span>
-        <button class="cache-btn" id="cache-btn" type="button">Cache for offline</button>
-        <button class="cache-btn theme-btn" id="theme-btn" type="button" aria-expanded="false" aria-controls="theme-panel">Theme</button>
-        <button class="cache-btn" id="hen-btn" type="button" aria-expanded="false" aria-controls="hen-panel">GoldHEN</button>
-        <button class="cache-btn" id="chain-btn" type="button" aria-expanded="false" aria-controls="chain-panel">Exploit</button>
+        <button class="ghost-btn" id="cache-btn" type="button">Cache for offline</button>
       </div>
     </header>
 
-    <section class="theme-panel" id="theme-panel" hidden aria-label="Theme picker">
-      <div class="theme-panel-head">
-        <span class="theme-panel-title">Select theme</span>
-        <button class="clear-btn" id="theme-close" type="button">Close</button>
-      </div>
-      <div class="theme-grid" id="theme-grid"></div>
-    </section>
-
-    <section class="theme-panel" id="hen-panel" hidden aria-label="GoldHEN version picker">
-      <div class="theme-panel-head">
-        <span class="theme-panel-title">Select GoldHEN version</span>
-        <button class="clear-btn" id="hen-close" type="button">Close</button>
-      </div>
-      <div class="theme-grid" id="hen-grid"></div>
-    </section>
-
-    <section class="theme-panel" id="chain-panel" hidden aria-label="Exploit chain picker">
-      <div class="theme-panel-head">
-        <span class="theme-panel-title">Select exploit chain</span>
-        <button class="clear-btn" id="chain-close" type="button">Close</button>
-      </div>
-      <div class="theme-grid" id="chain-grid"></div>
-    </section>
-
-    <div class="cache-status" id="cache-status" aria-live="polite">
+    <div class="cache-strip" id="cache-status" aria-live="polite">
       <div class="cache-track"><div class="cache-fill" id="cache-fill"></div></div>
       <span class="cache-label" id="cache-label">Checking offline cache…</span>
     </div>
 
-    <section class="card">
-      <div class="start-area">
-        <div class="fw-line">
-          <span class="fw-label">Console firmware</span>
+    <section class="workspace">
+      <section class="panel control-panel" aria-label="Exploit controls">
+        <div class="panel-top">
+          <span class="eyebrow">Console firmware</span>
           <strong class="fw-value" id="fw-value">—</strong>
         </div>
 
-        <button class="start-btn" id="start-btn" type="button" aria-label="Start jailbreak" disabled>
-          <svg class="ps-logo" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
-            <path d="M0.69116 21.9548C-0.506476 22.7935 -0.284724 24.2384 2.44769 25.1419C5.18011 26.0455 8.35603 26.2323 11.1505 25.729C11.0707 25.729 11.3102 25.729 11.1505 25.729V22.8774L8.43588 23.8C7.39792 24.1355 6.35997 24.2194 5.32202 23.9677C4.5236 23.7161 4.68328 23.2129 5.64139 22.7935L11.1505 20.7806V17.6774L3.48565 20.4452C2.52754 20.7806 1.56943 21.2839 0.69116 21.9548ZM19.2146 9.37419V17.5097C22.4881 19.1871 25.0431 17.5097 25.0431 13.1484C25.0431 8.70323 23.5261 6.69032 19.1348 5.09677C16.8193 4.25806 14.4241 3.50323 12.0288 3V27.2387L17.6178 29V8.61935C17.6178 7.69677 17.6178 7.02581 18.2565 7.27742C19.1348 7.52903 19.2146 8.45161 19.2146 9.37419ZM29.5941 20.0258C27.2787 19.1871 24.8036 18.8516 22.4083 19.1032C21.0779 19.1906 19.8294 19.5869 18.5759 20.0258V23.2968L23.7656 21.2839C24.8036 20.9484 25.8415 20.8645 26.8795 21.1161C27.6779 21.3677 27.5182 21.871 26.5601 22.2903L18.5759 25.3935V28.5806L29.5941 24.3032C30.3925 23.9677 31.1111 23.5484 31.7499 22.8774C32.3088 22.0387 32.0692 20.8645 29.5941 20.0258Z"/>
-          </svg>
-        </button>
-        <span class="start-caption" id="start-label">Start</span>
+        <div class="core">
+          <button class="start-btn" id="start-btn" type="button" aria-label="Start jailbreak" disabled>
+            <span class="start-orbit" aria-hidden="true"></span>
+            <span class="start-ring" aria-hidden="true"></span>
+            <span class="start-core">
+              <svg class="ps-logo" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+                <path d="M0.69116 21.9548C-0.506476 22.7935 -0.284724 24.2384 2.44769 25.1419C5.18011 26.0455 8.35603 26.2323 11.1505 25.729C11.0707 25.729 11.3102 25.729 11.1505 25.729V22.8774L8.43588 23.8C7.39792 24.1355 6.35997 24.2194 5.32202 23.9677C4.5236 23.7161 4.68328 23.2129 5.64139 22.7935L11.1505 20.7806V17.6774L3.48565 20.4452C2.52754 20.7806 1.56943 21.2839 0.69116 21.9548ZM19.2146 9.37419V17.5097C22.4881 19.1871 25.0431 17.5097 25.0431 13.1484C25.0431 8.70323 23.5261 6.69032 19.1348 5.09677C16.8193 4.25806 14.4241 3.50323 12.0288 3V27.2387L17.6178 29V8.61935C17.6178 7.69677 17.6178 7.02581 18.2565 7.27742C19.1348 7.52903 19.2146 8.45161 19.2146 9.37419ZM29.5941 20.0258C27.2787 19.1871 24.8036 18.8516 22.4083 19.1032C21.0779 19.1906 19.8294 19.5869 18.5759 20.0258V23.2968L23.7656 21.2839C24.8036 20.9484 25.8415 20.8645 26.8795 21.1161C27.6779 21.3677 27.5182 21.871 26.5601 22.2903L18.5759 25.3935V28.5806L29.5941 24.3032C30.3925 23.9677 31.1111 23.5484 31.7499 22.8774C32.3088 22.0387 32.0692 20.8645 29.5941 20.0258Z"/>
+              </svg>
+            </span>
+          </button>
 
-        <p class="notice" id="notice">Reading console information…</p>
-      </div>
+          <div class="core-copy">
+            <span class="start-caption" id="start-label">Start</span>
+            <p class="notice" id="notice">Reading console information…</p>
+          </div>
+        </div>
 
-      <div class="log-header">
-        <h2>Exploit log</h2>
-        <button class="clear-btn" id="clear-btn" type="button">Clear</button>
-      </div>
-      <div class="log-panel" id="DebugConsole">
-        <pre id="console">Ready.</pre>
-      </div>
+        <div class="selectors">
+          <div class="selector">
+            <span class="selector-label" id="hen-label">GoldHEN</span>
+            <button class="select-btn" id="hen-btn" type="button" aria-expanded="false" aria-controls="hen-panel" aria-labelledby="hen-label hen-value">
+              <span class="select-value" id="hen-value">—</span>
+              <span class="select-chevron" aria-hidden="true"></span>
+            </button>
+          </div>
+          <div class="selector">
+            <span class="selector-label" id="chain-label">Exploit chain</span>
+            <button class="select-btn" id="chain-btn" type="button" aria-expanded="false" aria-controls="chain-panel" aria-labelledby="chain-label chain-value">
+              <span class="select-value" id="chain-value">—</span>
+              <span class="select-chevron" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+
+        <section class="drawer" id="hen-panel" hidden aria-label="GoldHEN version picker">
+          <div class="drawer-head">
+            <span class="eyebrow">Select GoldHEN version</span>
+            <button class="link-btn" id="hen-close" type="button">Close</button>
+          </div>
+          <div class="option-grid" id="hen-grid"></div>
+        </section>
+
+        <section class="drawer" id="chain-panel" hidden aria-label="Exploit chain picker">
+          <div class="drawer-head">
+            <span class="eyebrow">Select exploit chain</span>
+            <button class="link-btn" id="chain-close" type="button">Close</button>
+          </div>
+          <div class="option-grid" id="chain-grid"></div>
+        </section>
+      </section>
+
+      <section class="panel log-card" aria-label="Exploit log">
+        <div class="log-head">
+          <div>
+            <span class="eyebrow">Live output</span>
+            <h2 class="log-title">Exploit log</h2>
+          </div>
+          <button class="ghost-btn ghost-btn-sm" id="clear-btn" type="button">Clear</button>
+        </div>
+        <div class="log-panel" id="DebugConsole">
+          <pre id="console">Ready.</pre>
+        </div>
+      </section>
     </section>
 
     <footer class="footer">
-      MonoHen · PS4 12.00 · HEN host
+      <span>MonoHen</span>
+      <span class="footer-sep" aria-hidden="true">/</span>
+      <span>wobkot · Afterglow / Lapse</span>
+      <span class="footer-sep" aria-hidden="true">/</span>
+      <span>GoldHEN</span>
     </footer>
   </main>
 
