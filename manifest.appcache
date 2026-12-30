@@ -1,5 +1,5 @@
 CACHE MANIFEST
-# cache set: 8edad9874776
+# cache set: 455e09866854
 
 CACHE:
 ./index.html
@@ -7,7 +7,6 @@ CACHE:
 ./themes.css
 ./app.js
 ./payloads/current.js
-./payloads/nexhen/nexHEN-PS4.bin
 ./src/wobkot/main.js
 ./src/wobkot/misc.js
 ./src/wobkot/userland.js
@@ -16,10 +15,13 @@ CACHE:
 ./src/wobkot/thread.js
 ./src/wobkot/worker.js
 ./src/wobkot/ps4/impl.js
+./src/wobkot/ps4/afterglow.js
 ./src/wobkot/LICENSE.txt
 ./fonts/doto.woff
 ./fonts/OFL.txt
+./payloads/goldhen/goldhen_v2.4b18.5.bin
 ./payloads/goldhen/goldhen_v2.4b18.14.bin
+./payloads/goldhen/goldhen_v2.4b19.3.bin
 
 NETWORK:
 *

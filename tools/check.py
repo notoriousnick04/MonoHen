@@ -2,8 +2,8 @@
 """Static sanity checks for the MonoHen host.
 
 Verifies that the offline manifest points at real files, that every DOM id
-app.js looks for exists in index.html, and that the payload paths referenced
-by the generated pointer and the HEN picker are present.
+app.js looks for exists in index.html, that every GoldHEN payload listed by
+the generated pointer is present, and that the exploit chains are vendored.
 
 Usage: python3 tools/check.py
 """
@@ -64,17 +64,19 @@ def check_dom_ids():
 
 def check_payloads():
     pointer = read("payloads/current.js")
-    match = re.search(r'window\.LATEST_GOLDHEN\s*=\s*"([^"]+)"', pointer)
-    report("payload pointer is generated correctly", bool(match))
-    if not match:
+    latest = re.search(r'window\.LATEST_GOLDHEN\s*=\s*"([^"]+)"', pointer)
+    versions = re.search(r"window\.GOLDHEN_VERSIONS\s*=\s*\[(.*?)\];", pointer, re.S)
+    listed = re.findall(r'"([^"]+)"', versions.group(1)) if versions else []
+    report("payload pointer is generated correctly", bool(latest) and bool(listed))
+    if not latest or not listed:
         return
 
-    picker = re.findall(
-        r"file:\s*(?:window\.LATEST_GOLDHEN\s*\|\|\s*)?'([^']+)'", read("app.js")
-    )
-    paths = ["payloads/" + match.group(1)] + ["payloads/" + item for item in picker]
-    report("HEN picker defines payload paths", bool(picker))
+    report("latest GoldHEN is listed in GOLDHEN_VERSIONS", latest.group(1) in listed)
 
+    js = read("app.js")
+    report("app.js uses the generated payload pointer", "window.GOLDHEN_VERSIONS" in js)
+
+    paths = ["payloads/" + name for name in listed]
     missing = [path for path in paths if not os.path.isfile(os.path.join(ROOT, path))]
     empty = [path for path in paths
              if os.path.isfile(os.path.join(ROOT, path))
@@ -82,11 +84,29 @@ def check_payloads():
     report("payload files exist and are non-empty (%d paths)" % len(paths),
            not missing and not empty, ", ".join(missing + empty))
 
+    manifest = read("manifest.appcache")
+    uncached = [path for path in paths if "./" + path not in manifest.splitlines()]
+    report("manifest caches every GoldHEN payload", not uncached, ", ".join(uncached))
+
+
+def check_chains():
+    for rel in ("src/wobkot/ps4/impl.js", "src/wobkot/ps4/afterglow.js",
+                "src/wobkot/lapse.js"):
+        report("exploit file exists: " + rel, os.path.isfile(os.path.join(ROOT, rel)))
+
+    impl = read("src/wobkot/ps4/impl.js")
+    report("impl.js defaults to afterglow", "window.MONOHEN_CHAIN || 'afterglow'" in impl)
+    report("impl.js can load both chains",
+           "src/wobkot/ps4/afterglow.js" in impl and "src/wobkot/lapse.js" in impl)
+    report("impl.js loads the selected payload from the host",
+           "sessionStorage.getItem(\"payload_path\")" in impl)
+
 
 def main():
     check_manifest()
     check_dom_ids()
     check_payloads()
+    check_chains()
     if errors:
         print("\n%d check(s) failed." % len(errors))
         return 1
