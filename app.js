@@ -614,7 +614,7 @@
 
           var originalNotify = window.notify;
           var wrapped = function (msg) {
-            if (String(msg) === 'Jailbroken !!') msg = 'Success';
+            if (String(msg) === 'Jailbroken !!') msg = 'Fuck Microsoft & Sony';
             return originalNotify(msg);
           };
           wrapped.__monohenWrapped = true;
