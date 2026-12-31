@@ -471,9 +471,13 @@ body::before {
   opacity: .35;
 }
 
-/* While the chain runs, drop decorative motion to keep the browser on the exploit. */
-body.running .start-orbit {
-  animation-play-state: paused;
+/* While the chain runs, drop every decorative animation so the PS4 browser
+   spends its time on the race-sensitive chain rather than repainting UI. */
+body.running *,
+body.running *::before,
+body.running *::after {
+  animation-play-state: paused !important;
+  transition: none !important;
 }
 
 body.running .start-ring {
@@ -793,18 +797,42 @@ body.running .start-ring {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .start-orbit,
-  .log-panel #console::after,
-  .drawer {
-    animation: none;
-  }
-  .cache-fill,
-  .select-chevron,
-  .start-core,
-  .start-ring {
-    transition: none;
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }
+
+/* PS4 browser: old WebKit and tight memory. Strip composite-heavy effects,
+   fixed layers, filters and animation to keep the exploit loop responsive. */
+body.ps4 {
+  background-image: none;
+}
+body.ps4::before {
+  display: none;
+}
+body.ps4 *,
+body.ps4 *::before,
+body.ps4 *::after {
+  animation: none !important;
+  transition: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  filter: none !important;
+}
+body.ps4 .panel,
+body.ps4 .brand-mark,
+body.ps4 .start-ring,
+body.ps4 .start-core,
+body.ps4 .ps-logo {
+  background-image: none;
+}
+body.ps4 .panel { background: var(--panel); }
+body.ps4 .brand-mark { background: #131c2e; }
+body.ps4 .start-ring { background: #0b1322; }
+body.ps4 .start-core { background: #111a2b; }
 
 /* ------------------------------------------------------------- responsive */
 

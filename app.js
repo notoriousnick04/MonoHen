@@ -728,6 +728,7 @@
   function init() {
     var ps4 = isPS4();
     var fw = detectFirmware();
+    if (ps4) document.body.classList.add('ps4');
 
     els.fw.textContent = ps4 ? (fw || 'unknown') : 'not a PS4';
     els.clear.addEventListener('click', function () {
@@ -750,6 +751,9 @@
     var savedAttempt = parseInt(sessionGet('jbAttempt'), 10);
     if (!savedAttempt || savedAttempt < 1 || savedAttempt > MAX_ATTEMPTS) savedAttempt = 1;
 
+    var orphanAttempt = ps4 && fw === TARGET_FW && !pending && !!sessionGet('jbAttempt');
+    if (!pending) sessionRemove('jbAttempt');
+
     if (ps4 && fw === TARGET_FW && pending) {
       setupCache();
       startPendingRetry(savedAttempt);
@@ -759,10 +763,15 @@
     if (ps4 && fw === TARGET_FW) {
       mode = 'ps4';
       setBadge('PS4 · 12.00', 'ok');
-      setNotice('Ready. Press START — GoldHEN ' + henLabel(PAYLOAD_NAME) + ' · ' + selectedChain().name + '.');
+      if (orphanAttempt) {
+        setNotice('Last run was interrupted. If the PS4 warned about low memory, close the browser app or reboot before retrying.', 'warn');
+      } else {
+        setNotice('Ready. Press START — GoldHEN ' + henLabel(PAYLOAD_NAME) + ' · ' + selectedChain().name + '.');
+      }
       els.start.disabled = false;
       log('PS4 12.00 detected. Ready.', 'ok');
       log('Selected HEN: GoldHEN ' + henLabel(PAYLOAD_NAME) + ' · Chain: ' + selectedChain().name, 'grey');
+      if (orphanAttempt) log('Previous run was interrupted before it finished.', 'warn');
     } else if (ps4) {
       mode = 'wrongfw';
       setBadge('PS4 · ' + (fw || 'unknown'), 'warn');
