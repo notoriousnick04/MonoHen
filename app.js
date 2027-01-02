@@ -602,8 +602,8 @@
       /* ignore */
     }
 
-    // Translate only the PS4 notification text. The vendored files stay
-    // unmodified; userland.js defines notify(), so wrap it right after it loads.
+    // Suppress the PS4 success toast. The vendored files stay unmodified;
+    // userland.js defines notify(), so wrap it right after it loads.
     try {
       if (typeof window.load_script !== 'function') return;
       var originalLoadScript = window.load_script;
@@ -614,7 +614,7 @@
 
           var originalNotify = window.notify;
           var wrapped = function (msg) {
-            if (String(msg) === 'Jailbroken !!') msg = 'Fuck Microsoft & Sony';
+            if (String(msg) === 'Jailbroken !!') return;
             return originalNotify(msg);
           };
           wrapped.__monohenWrapped = true;
